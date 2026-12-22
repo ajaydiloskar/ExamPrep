@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScholarLens | Revision desk</title>
+<link rel="stylesheet" href="/static/style.css">
+<header><strong><span>◈</span> ScholarLens</strong><small>Pattern recognition &nbsp; / &nbsp; Local workspace</small></header>
+<main>
+<div class="line"><h1>Revision desk</h1>
+{% if rows %}<a class="button" href="/report.csv?limit={{limit}}">↓ Export CSV</a>{% endif %}</div>
+{% if message %}<p role="alert">{{message}}</p>{% endif %}
+<div class="grid">
+<aside>
+<section>
+<h2>Add material</h2>
+<form method="post" enctype="multipart/form-data">
+<input type="hidden" name="limit" value="{{limit}}">
+<label>Document type<select name="kind">{% for kind in kinds %}<option>{{kind}}</option>{% endfor %}</select></label>
+<label>Title<input name="name" placeholder="Defaults to file name"></label>
+<label>Upload a file<input type="file" name="file" accept=".pdf,.txt,.png,.jpg,.jpeg"></label>
+<small>PDF or TXT up to 49 MB. Images and scans need Tesseract.</small>
+<label>Or paste text<textarea name="body" rows="3" placeholder="1. Explain Bayes theorem. [5]"></textarea></label>
+<details><summary>Input tips</summary>Number each question or use one per line. Put marks in square brackets. For a syllabus, enter one topic per line, e.g. “Density estimation: Parzen window, bandwidth”. Upload textbooks as Notes.</details>
+<button name="action" value="add">+ Add document</button>
+</form>
+</section>
+{% if files %}<section><h2>Documents ({{files|length}})</h2>
+{% for kind,name,n in files %}
+<form class="line file" method="post" onsubmit="return confirm('Remove this document?')">
+<input type="hidden" name="name" value="{{name}}"><input type="hidden" name="limit" value="{{limit}}">
+<div>{{name}}<br><small>{{kind}} · {{n}} p.</small></div><button aria-label="Remove {{name}}" name="action" value="remove">×</button></form>
+{% endfor %}
+{% if demo %}<form method="post"><button name="action" value="clear_demo">Remove sample files</button></form>{% endif %}
+</section>{% endif %}
+</aside>
+<div>
+{% if not rows %}
+<section class="intro"><small>GET STARTED</small><h1>Which questions keep coming up?</h1>
+<p>Add two past papers to compare questions. Include your syllabus to group topics and notes to find pages worth revisiting.</p>
+{% if not files %}<form method="post"><button name="action" value="demo">Try the sample papers →</button></form>
+<small>Includes 10 practice questions, a syllabus and six pages of notes.</small>{% else %}Add a paper with readable question text to begin.{% endif %}</section>
+{% else %}
+<div class="stats">{% for value,label in [(rows|length,'Questions'),(pairs,'Similar pairs'),(marks,'Marks found')] %}
+<div><b>{{value}}</b>{{label}}</div>{% endfor %}</div>
+<section><h2>Topic frequency</h2>
+{% for topic,num in counts %}<div class="bar"><span>{{topic}}</span><meter value="{{num}}" max="{{counts[0][1]}}"></meter>{{num}}</div>{% endfor %}
+{% if 'Unassigned' in counts|map(attribute=0)|list %}<small>Add syllabus keywords to classify unassigned questions.</small>{% endif %}
+</section>
+<section><form class="line" method="get"><label>Minimum similarity (%) <input type="number" name="limit" min="1" max="100" value="{{limit}}" required></label><button>Apply</button></form>
+<small>Scores measure word overlap weighted by TF-IDF. Check possible repeats manually.</small>
+<input id="search" aria-label="Filter" placeholder="Search questions, papers or topics">
+<label><input id="only" type="checkbox"> Only show questions with matches</label></section>
+<div id="list">
+{% for r in rows %}
+<article id="q{{loop.index}}" data-matched="{{1 if r.matches else 0}}">
+<div class="line"><small>Q{{loop.index}} · {{r.source}} · p. {{r.page}}</small><em>{{r.topic}}</em></div>
+<h3>{{r.text}} {% if r.marks != none %}<small> [{{r.marks}} marks]</small>{% endif %}</h3>
+{% for score,j in r.matches %}<a class="match" href="#q{{j+1}}">{{score}}% · Q{{j+1}} &nbsp; {{rows[j].text}}</a>{% endfor %}
+{% for score,name,page,body in r.notes %}<details><summary>{{name}} · p. {{page}} · {{score}}%</summary><div class="note">{{body}}</div></details>{% endfor %}
+</article>
+{% endfor %}
+</div>
+<p id="empty" hidden>No questions match these filters.</p>
+{% endif %}
+</div></div></main>
+<script>
+// Filter the cards in the browser to avoid recalculating similarities.
+const search = document.querySelector('#search')
+const only = document.querySelector('#only')
+function filterCards(){
+  let visible = 0
+  for(const card of document.querySelectorAll('article')){
+    const title = card.querySelector('.line').textContent + ' ' + card.querySelector('h3').textContent
+    card.hidden = !title.toLowerCase().includes(search.value.toLowerCase()) ||
+                  (only.checked && card.dataset.matched === '0')
+    if(!card.hidden) visible++
+  }
+  document.querySelector('#empty').hidden = visible > 0
+}
+if(search){
+  search.oninput = only.onchange = filterCards
+  for(const link of document.querySelectorAll('.match')){
+    link.onclick = () => { search.value = ''; filterCards() }
+  }
+}
+</script>
+</html>

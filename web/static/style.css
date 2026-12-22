@@ -1,0 +1,37 @@
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui;color:#182e3c;background:#f3f6f7}
+header,.line,.bar,.stats{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{background:#102d38;padding:18px max(5%,(100% - 1100px)/2);color:white;font-size:21px}
+header span,header small{color:#9de4ce}
+main{width:90%;max-width:1100px;margin:auto;padding-bottom:60px}
+h1,h2,h3{line-height:1.25;letter-spacing:-.03em}
+h2,h3{font-size:19px}
+h2{margin:0 0 12px}
+.grid{display:grid;grid-template-columns:310px minmax(0,1fr);gap:22px}
+section,article,.stats{padding:22px;margin-bottom:16px;border:1px solid #dce4e7;border-radius:15px;background:white;overflow-wrap:anywhere}
+.stats,.intro{background:#163d48;color:white}
+.stats{justify-content:space-around;text-align:center;font-size:14px}
+.stats b{display:block;font-size:30px;color:#aaf2cf}
+.intro{padding:9%}
+.intro small{color:#aaf2cf}
+.intro h1{font-size:clamp(30px,4vw,48px);max-width:520px}
+.intro button{background:#aaf2cf;color:#123841;width:auto;margin:15px 0}
+small,details,label,.file,.bar{font-size:14px;color:#536771}
+label,details{display:block;margin:12px 0}
+input,select,textarea,button,.button{font:inherit;padding:10px;border:1px solid #cfdadc;border-radius:8px;width:100%;background:white;color:inherit;margin-top:5px}
+button,.button{background:#086c60;color:white;font-weight:600;border:none;cursor:pointer;padding:11px 16px}
+button:hover,.button:hover{filter:brightness(1.12)}
+.line button,.button,input[type=checkbox],input[type=number]{width:auto;margin:0;text-decoration:none;font-size:14px}
+.file{padding:8px 0;border-top:1px solid #eee}
+.file button{background:#f5f6f7;color:#8a3939}
+.bar{margin:8px 0}
+.bar span{width:45%}
+meter{flex:1;min-width:30px;height:16px}
+meter::-webkit-meter-optimum-value{background:#15947d}
+em,.match{font:600 13px system-ui;padding:6px 10px;background:#e1f5ee;color:#086450;border-radius:7px}
+.match{display:block;text-decoration:none;background:#fff2d5;color:#88551b;padding:10px;margin-bottom:10px}
+summary{cursor:pointer;color:#146275;font-weight:600}
+.note{white-space:pre-wrap;padding:12px;background:#f4f7f8}
+article:target{outline:2px solid #14947e}
+[role=alert]{background:#ffe8de;padding:12px}
+@media(max-width:760px){.grid{grid-template-columns:100%}header small{display:none}h1{font-size:24px}.line{flex-wrap:wrap}section,article,.stats{padding:15px}}
